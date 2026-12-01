@@ -20,11 +20,14 @@
 | 5 | Функции обработки квадратной матрицы | [main.cpp](bachelor/sem1/informatics/lab05/main.cpp) | [DOCX](bachelor/sem1/informatics/lab05/Отчет_ЛР5_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab05/flowchart.png) |
 | 6 | Слова, встречающиеся в строке один раз | [main.cpp](bachelor/sem1/informatics/lab06/main.cpp) | [DOCX](bachelor/sem1/informatics/lab06/Отчет_ЛР6_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab06/flowchart.png) |
 | 7 | Перегрузка функций и переменное число параметров | [7.1](bachelor/sem1/informatics/lab07/main.cpp), [7.2](bachelor/sem1/informatics/lab07/days.cpp) | [DOCX](bachelor/sem1/informatics/lab07/Отчет_ЛР7_Вариант16_Паршаков_АСУ-26-1б.docx) | [7.1](bachelor/sem1/informatics/lab07/flowchart_overload.png), [7.2](bachelor/sem1/informatics/lab07/flowchart_days.png) |
+| 8 | Двоичный файл владельцев автомобилей | [main.cpp](bachelor/sem1/informatics/lab08/main.cpp) | [DOCX](bachelor/sem1/informatics/lab08/Отчет_ЛР8_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab08/flowchart.png) |
+| 9 | Отбор строк текстового файла по заданным условиям | [main.cpp](bachelor/sem1/informatics/lab09/main.cpp) | [DOCX](bachelor/sem1/informatics/lab09/Отчет_ЛР9_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab09/flowchart.png) |
 | 10 | Динамический массив строк: удаление самой короткой строки | [main.cpp](bachelor/sem1/informatics/lab10/main.cpp) | [DOCX](bachelor/sem1/informatics/lab10/Отчет_ЛР10_Вариант16_Паршаков_АСУ-26-1б.docx) | [Общий алгоритм](bachelor/sem1/informatics/lab10/flowchart.png), [Удаление строки](bachelor/sem1/informatics/lab10/flowchart_remove.png) |
+| 11 | Двунаправленный список со строковыми ключами | [main.cpp](bachelor/sem1/informatics/lab11/main.cpp) | [DOCX](bachelor/sem1/informatics/lab11/Отчет_ЛР11_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab11/flowchart.png) |
 
 ## Дополнительные задания
 
-В каталоге [tasks](bachelor/sem1/informatics/tasks/README.md) собраны дополнительные задания
+В каталоге [tasks](bachelor/sem1/informatics/tasks/README.md) собраны 29 дополнительных заданий: массивы и матрицы, сортировки, динамическая память, рекурсия, структуры, проверка скобок, списки, стек и очередь. Каждое задание содержит исходный код с русскими комментариями и отдельную блок-схему.
 
 ## Структура репозитория
 
@@ -40,6 +43,9 @@ bachelor/
         ├── lab05/   # main.cpp, flowchart.png, отчёт DOCX
         ├── lab06/   # main.cpp, flowchart.png, отчёт DOCX
         ├── lab07/   # main.cpp, days.cpp, две схемы, отчёт DOCX
-        ├── lab10/   # main.cpp, две схемы, отчёт DOCX
-        └── tasks/   # дополнительные задания с кодом и схемами
+        ├── lab08/   # Блоковый ввод-вывод, схема, отчёт DOCX
+        ├── lab09/   # Строковый ввод-вывод, схема, отчёт DOCX
+        ├── lab10/   # Динамический массив строк, две схемы, отчёт DOCX
+        ├── lab11/   # Двунаправленный список, схема, отчёт DOCX
+        └── tasks/   # 29 дополнительных заданий с кодом и схемами
 ```

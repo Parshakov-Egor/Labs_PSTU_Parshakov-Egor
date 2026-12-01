@@ -2,8 +2,8 @@
 
 Каждый каталог содержит:
 
-- `main.cpp` - программу на C++17;
-- `flowchart.png` - блок-схему алгоритма.
+- `main.cpp` — программу на C++17 с русскими комментариями и консольными сообщениями;
+- `flowchart.png` — блок-схему алгоритма.
 
 ## Список заданий
 
@@ -27,6 +27,16 @@
 | 16 | Суммы строк матрицы размером 2 × 4 | [main.cpp](16_matrix_row_sums/main.cpp) | [PNG](16_matrix_row_sums/flowchart.png) |
 | 17 | Каталог квартир с поиском по цене | [main.cpp](17_apartment/main.cpp) | [PNG](17_apartment/flowchart.png) |
 | 18 | Рисование ромба | [main.cpp](18_romb/main.cpp) | [PNG](18_romb/flowchart.png) |
-| 19 | Диагонали | [main.cpp](19_diagonal/main.cpp) | [PNG](19_diagonal/flowchart.png) |
+| 19 | Диагонали: матрица из нулей и единиц | [main.cpp](19_diagonal/main.cpp) | [PNG](19_diagonal/flowchart.png) |
+| 20 | Сумма: замена первого чётного элемента суммой соседей | [main.cpp](20_neighbor_sum/main.cpp) | [PNG](20_neighbor_sum/flowchart.png) |
+| 21 | Диагонали № 2: обнуление двух диагоналей статической матрицы | [main.cpp](21_diagonals_2/main.cpp) | [PNG](21_diagonals_2/flowchart.png) |
+| 22 | Области выше главной и побочной диагоналей по отдельности и вместе | [main.cpp](22_diagonal_regions/main.cpp) | [PNG](22_diagonal_regions/flowchart.png) |
+| 23 | Проверка вложенности скобок `()`, `[]`, `{}` через стек | [main.cpp](23_bracket_balance/main.cpp) | [PNG](23_bracket_balance/flowchart.png) |
+| 24 | Односвязный список: вставка по позиции и удаление по значению | [main.cpp](24_singly_linked_list/main.cpp) | [PNG](24_singly_linked_list/flowchart.png) |
+| 25 | Динамический стек: добавление, извлечение и очистка | [main.cpp](25_stack_operations/main.cpp) | [PNG](25_stack_operations/flowchart.png) |
+| 26 | Динамическая очередь: добавление, удаление и очистка | [main.cpp](26_queue_operations/main.cpp) | [PNG](26_queue_operations/flowchart.png) |
+| 27 | Сравнение префиксного и постфиксного инкремента в циклах | [main.cpp](27_increment_order/main.cpp) | [PNG](27_increment_order/flowchart.png) |
+| 28 | Верхняя треугольная часть ромба из нулей и единиц | [main.cpp](28_triangular_pattern/main.cpp) | [PNG](28_triangular_pattern/flowchart.png) |
+| 29 | Вывод пяти введённых символов в обратном порядке | [main.cpp](29_reverse_characters/main.cpp) | [PNG](29_reverse_characters/flowchart.png) |
 
-> В задании 13 память во второй части намеренно не освобождается. В обычных программах каждому `new` должен соответствовать `delete`, а каждому `new[]` - `delete[]`.
+> В задании 13 память во второй части намеренно не освобождается. В обычных программах каждому `new` должен соответствовать `delete`, а каждому `new[]` — `delete[]`.
