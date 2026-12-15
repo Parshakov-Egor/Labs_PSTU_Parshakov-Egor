@@ -38,5 +38,11 @@
 | 27 | Сравнение префиксного и постфиксного инкремента в циклах | [main.cpp](27_increment_order/main.cpp) | [PNG](27_increment_order/flowchart.png) |
 | 28 | Верхняя треугольная часть ромба из нулей и единиц | [main.cpp](28_triangular_pattern/main.cpp) | [PNG](28_triangular_pattern/flowchart.png) |
 | 29 | Вывод пяти введённых символов в обратном порядке | [main.cpp](29_reverse_characters/main.cpp) | [PNG](29_reverse_characters/flowchart.png) |
+| 30 | Вывод первых N чисел Фибоначчи и вычисление их суммы | [main.cpp](30_fibonacci_sum/main.cpp) | [PNG](30_fibonacci_sum/flowchart.png) |
+| 31 | Присваивание и инкремент через ссылку | [main.cpp](31_reference_assignment/main.cpp) | [PNG](31_reference_assignment/flowchart.png) |
+| 32 | Копирование значения через указатель и изменение исходной переменной | [main.cpp](32_pointer_copy/main.cpp) | [PNG](32_pointer_copy/flowchart.png) |
+| 33 | Совместное использование двух указателей и ссылки | [main.cpp](33_pointers_and_reference/main.cpp) | [PNG](33_pointers_and_reference/flowchart.png) |
+| 34 | Несколько ссылок на один объект и независимая копия | [main.cpp](34_references_and_copy/main.cpp) | [PNG](34_references_and_copy/flowchart.png) |
+| 35 | Операции с указателем, ссылкой и копией значения | [main.cpp](35_pointer_operations/main.cpp) | [PNG](35_pointer_operations/flowchart.png) |
 
 > В задании 13 память во второй части намеренно не освобождается. В обычных программах каждому `new` должен соответствовать `delete`, а каждому `new[]` — `delete[]`.
