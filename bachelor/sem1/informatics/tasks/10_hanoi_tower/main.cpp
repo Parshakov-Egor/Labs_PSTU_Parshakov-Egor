@@ -1,142 +1,78 @@
-// Дополнительное задание 10.
-// Ханойская башня: перенести пять колец с первого стержня на третий.
-// Больший диск нельзя класть на меньший, за один ход переносится один диск.
-
-#include <iostream>
 #include <clocale>
-#include <string>
+#include <iostream>
+#include <vector>
 
 using namespace std;
 
-const int DISKS = 5;
+int diskCount = 0;
+vector<vector<int>> rods(3);
+long long moveCount = 0;
 
-// Счётчик является глобальным, чтобы рекурсивные вызовы использовали
-// одно общее количество уже выполненных перемещений.
-int moveCount = 0;
-
-// Состояние стержней:
-//   rod[r][i] — диск на позиции i стержня r (снизу вверх);
-//   rodSize[r] — сколько дисков сейчас на стержне r.
-int rod[3][DISKS];
-int rodSize[3];
-
-// Инициализация: все диски на первом стержне, снизу вверх 5,4,3,2,1.
-void initRods()
-{
-    for (int r = 0; r < 3; ++r) rodSize[r] = 0;
-    for (int d = DISKS; d >= 1; --d)
-        rod[0][rodSize[0]++] = d;
-}
-
-// Отрисовка текущего состояния стержней в виде ASCII-картинки.
-// Диск k рисуется строкой из (2*k - 1) символов '=' — чем больше диск,
-// тем он шире. Основание — горизонтальная черта, стержни — вертикальная '|'.
 void printState()
 {
-    const int width = 2 * DISKS - 1;            // ширина одной колонки
-    const int totalWidth = width * 3 + 4;       // 3 колонки + 2 промежутка по 2
-
-    cout << "  " << string(totalWidth, '-') << endl;
-
-    // Сверху вниз: level = DISKS-1 (верх) ... 0 (низ).
-    for (int level = DISKS - 1; level >= 0; --level)
+    // Каждый стержень печатается снизу вверх, поэтому порядок дисков виден полностью.
+    cout << "+-------------------------------+\n";
+    for (int rod = 0; rod < 3; ++rod)
     {
-        cout << "  ";
-        for (int r = 0; r < 3; ++r)
-        {
-            int disk = (level < rodSize[r]) ? rod[r][level] : 0;
-            if (disk == 0)
-            {
-                // Пустая клетка — рисуем только стержень.
-                cout << string(DISKS - 1, ' ') << "|" << string(DISKS - 1, ' ');
-            }
-            else
-            {
-                int len = 2 * disk - 1;
-                int leftPad  = (width - len) / 2;
-                int rightPad = width - len - leftPad;
-                cout << string(leftPad, ' ')
-                     << string(len, '=')
-                     << string(rightPad, ' ');
-            }
-            if (r < 2) cout << "  ";
-        }
-        cout << endl;
+        cout << "Стержень " << rod + 1 << " (снизу вверх): ";
+        for (size_t index = 0; index < rods[rod].size(); ++index)
+            cout << rods[rod][index] << ' ';
+        cout << '\n';
     }
-
-    cout << "  " << string(totalWidth, '-') << endl;
-
-    // Подписи под стержнями.
-    cout << "  ";
-    for (int r = 0; r < 3; ++r)
-    {
-        cout << string(DISKS - 1, ' ') << (r + 1) << string(DISKS - 1, ' ');
-        if (r < 2) cout << "  ";
-    }
-    cout << endl << endl;
+    cout << "+-------------------------------+\n";
 }
 
-// Функция выполняет один ход: обновляет состояние и выводит его.
-void moveDisk(int disk, int from, int to)
+void moveDisk(int from, int to)
 {
+    const int disk = rods[from - 1].back();
+    rods[from - 1].pop_back();
+    rods[to - 1].push_back(disk);
     ++moveCount;
     cout << "Ход " << moveCount << ": диск " << disk
-         << " переносится со стержня " << from
-         << " на стержень " << to << "." << endl;
-
-    // Снимаем верхний диск с исходного и кладём на конечный.
-    int f = from - 1, t = to - 1;
-    int topDisk = rod[f][--rodSize[f]];
-    rod[t][rodSize[t]++] = topDisk;
-
+         << " со стержня " << from << " на стержень " << to << '\n';
     printState();
 }
 
-// Рекурсивный алгоритм.
-// count — сколько верхних дисков нужно перенести;
-// from — исходный стержень, to — конечный, auxiliary — вспомогательный.
 void solveHanoi(int count, int from, int to, int auxiliary)
 {
     if (count == 1)
     {
-        moveDisk(1, from, to);
+        moveDisk(from, to);
         return;
     }
-
-    // 1) перенести count-1 верхних дисков на вспомогательный стержень;
-    // 2) перенести самый большой (count-й) диск на конечный;
-    // 3) вернуть count-1 диск поверх него.
     solveHanoi(count - 1, from, auxiliary, to);
-    moveDisk(count, from, to);
+    moveDisk(from, to);
     solveHanoi(count - 1, auxiliary, to, from);
 }
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
+    setlocale(LC_ALL, ".UTF8");
+    cout << "Ханойская башня\n";
+    cout << "Введите количество дисков N (N >= 1, N <= 10): ";
+    cin >> diskCount;
+    while (!cin || diskCount < 1 || diskCount > 10)
+    {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "Ошибка: требуется N >= 1 и N <= 10. Повторите ввод: ";
+        cin >> diskCount;
+        if (cin.eof())
+            return 1;
+    }
 
-    cout << "Решение задачи «Ханойская башня»." << endl;
-    cout << "Количество дисков: " << DISKS << "." << endl;
-    cout << "Начальный стержень: 1, конечный: 3, вспомогательный: 2." << endl;
-    cout << "Ниже показаны все перемещения и состояние стержней после каждого.\n" << endl;
-
-    initRods();
-    cout << "Начальное состояние:" << endl;
+    for (int disk = diskCount; disk >= 1; --disk)
+        rods[0].push_back(disk);
+    cout << "Начальное состояние:\n";
     printState();
+    solveHanoi(diskCount, 1, 3, 2);
 
-    solveHanoi(DISKS, 1, 3, 2);
-
-    // Для n дисков минимальное число ходов равно 2^n - 1.
-    int expectedMoves = (1 << DISKS) - 1;
-
-    cout << "Перенос башни завершён." << endl;
-    cout << "Выполнено ходов: " << moveCount << "." << endl;
-    cout << "Теоретический минимум: " << expectedMoves << "." << endl;
-
+    const long long expectedMoves = (1LL << diskCount) - 1;
+    cout << "Выполнено ходов: " << moveCount << '\n';
+    cout << "Теоретический минимум: " << expectedMoves << '\n';
     if (moveCount == expectedMoves)
-        cout << "Проверка пройдена: получен минимальный алгоритм." << endl;
+        cout << "Проверка пройдена: достигнут минимум 2^N - 1.\n";
     else
-        cout << "Ошибка: количество ходов не совпадает с минимальным." << endl;
-
+        cout << "Ошибка: количество ходов не совпадает с минимумом.\n";
     return 0;
 }

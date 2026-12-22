@@ -26,8 +26,10 @@
 | 11.1 | Односвязный список | [main.cpp](bachelor/sem1/informatics/lab11/part1_singly/main.cpp) | [DOCX](bachelor/sem1/informatics/lab11/part1_singly/Отчет_ЛР11_Часть1_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab11/part1_singly/flowchart.png) |
 | 11.2 | Стек на односвязном списке | [main.cpp](bachelor/sem1/informatics/lab11/part2_stack/main.cpp) | [DOCX](bachelor/sem1/informatics/lab11/part2_stack/Отчет_ЛР11_Часть2_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab11/part2_stack/flowchart.png) |
 | 11.3 | Очередь на односвязном списке | [main.cpp](bachelor/sem1/informatics/lab11/part3_queue/main.cpp) | [DOCX](bachelor/sem1/informatics/lab11/part3_queue/Отчет_ЛР11_Часть3_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab11/part3_queue/flowchart.png) |
-| 11.4 | Двунаправленный список со строковыми ключами | [main.cpp](bachelor/sem1/informatics/lab11/main.cpp) | [DOCX](bachelor/sem1/informatics/lab11/Отчет_ЛР11_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab11/flowchart.png) |
+| 11.4 | Двунаправленный список со строковыми ключами | [main.cpp](bachelor/sem1/informatics/lab11/part4_doubly/main.cpp) | [DOCX](bachelor/sem1/informatics/lab11/part4_doubly/Отчет_ЛР11_Вариант16_Паршаков_АСУ-26-1б.docx) | [PNG](bachelor/sem1/informatics/lab11/part4_doubly/flowchart.png) |
 | 12 | Сравнение трёх численных методов | [main.cpp](bachelor/sem1/informatics/lab12/main.cpp) | [DOCX](bachelor/sem1/informatics/lab12/Отчет_ЛР12_Вариант16_Паршаков_АСУ-26-1б.docx) | [Общий алгоритм](bachelor/sem1/informatics/lab12/flowchart.png), [Итерации](bachelor/sem1/informatics/lab12/flowchart_iteration.png), [Половинное деление](bachelor/sem1/informatics/lab12/flowchart_bisection.png), [Ньютон](bachelor/sem1/informatics/lab12/flowchart_newton.png) |
+
+Сводная программа для частей 11.1–11.3 находится в [lab11/main.cpp](bachelor/sem1/informatics/lab11/main.cpp). Она демонстрирует односвязный и двусвязный списки, стек и очередь в одном меню; полный пошаговый вывод включён в [общий отчёт](bachelor/sem1/informatics/lab11/Отчет_ЛР11_1-11_3_Вариант16_Паршаков_АСУ-26-1б.docx). Отдельная реализация части 11.4 сохранена в `lab11/part4_doubly`.
 
 ## Решение нелинейного уравнения
 
@@ -43,7 +45,21 @@
 
 ## Дополнительные задания
 
-В каталоге [tasks](bachelor/sem1/informatics/tasks/README.md) собраны 35 заданий: массивы и матрицы, сортировки, динамическая память, рекурсия, структуры, проверка скобок, списки, стек и очередь, числа Фибоначчи, указатели и ссылки. Для каждого задания есть `main.cpp` с русскими комментариями и `flowchart.png`.
+В каталоге [tasks](bachelor/sem1/informatics/tasks/README.md) собраны 36 заданий: массивы и матрицы, сортировки, динамическая память, рекурсия, структуры, проверка скобок, списки, стек и очередь, числа Фибоначчи, указатели и ссылки. Для каждого задания есть `main.cpp` с русскими комментариями и `flowchart.png`.
+
+## Проверенные остатки
+
+Каталог [остатки](остатки) содержит пять законченных групп. Те же программы, схемы, отчёты и графики синхронизированы с основными разделами курса.
+
+| Группа | Материалы в `остатки` | Основной каталог |
+|---|---|---|
+| Задания 1–3: формула, ромб, обнуление выше диагоналей | [01_Формулы_Ромб_Диагонали_1_2_3](остатки/01_Формулы_Ромб_Диагонали_1_2_3) | `tasks/36_formulas`, `tasks/18_romb`, `tasks/22_diagonal_regions` |
+| Лабораторные 11.1–11.3: списки, стек и очередь | [02_Лаб_11_1_11_2_11_3_Списки_Стеки_Очереди](остатки/02_Лаб_11_1_11_2_11_3_Списки_Стеки_Очереди) | [lab11](bachelor/sem1/informatics/lab11) |
+| Нелинейное уравнение: три метода и 27 пошаговых графиков | [03_Нелинейные_уравнения_Вар16](остатки/03_Нелинейные_уравнения_Вар16) | [lab12](bachelor/sem1/informatics/lab12) |
+| Ханойская башня | [04_Ханойская_башня](остатки/04_Ханойская_башня) | [tasks/10_hanoi_tower](bachelor/sem1/informatics/tasks/10_hanoi_tower) |
+| Задача о N ферзях | [05_Задача_о_ферзях](остатки/05_Задача_о_ферзях) | [tasks/14_eight_queens](bachelor/sem1/informatics/tasks/14_eight_queens) |
+
+В отчёт по нелинейным уравнениям встроены все графики из `visualizations`, таблицы итераций, проверка условия сходимости, листинг программы и реальный вывод. Остальные отчёты содержат блок-схемы, исходный код и пошаговые результаты тестирования.
 
 ## Материалы для сдачи
 
@@ -77,13 +93,15 @@ bachelor/sem1/informatics/
 │   ├── part1_singly/      # Односвязный список
 │   ├── part2_stack/       # Стек
 │   ├── part3_queue/       # Очередь
-│   └── main.cpp           # Двунаправленный список, часть 4
-├── lab12/                 # Сравнение численных методов, четыре схемы
+│   ├── part4_doubly/      # Двунаправленный список, отдельная часть 11.4
+│   └── main.cpp           # Сводная демонстрация частей 11.1–11.3
+├── lab12/                 # Численные методы, схемы и 27 графиков
 ├── nonlinear/
 │   ├── 01_bisection/      # Метод половинного деления
 │   ├── 02_newton/         # Метод Ньютона
 │   └── 03_iteration/      # Метод простой итерации
-└── tasks/                 # 35 дополнительных заданий и README.md
+└── tasks/                 # 36 дополнительных заданий и README.md
 
+остатки/                   # Пять проверенных групп с отчётами и визуализациями
 осталось сдать/            # Материалы, сгруппированные по работам
 ```

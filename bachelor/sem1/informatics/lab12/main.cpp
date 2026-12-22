@@ -2,9 +2,21 @@
 #include <cmath>
 #include <iomanip>
 #include <iostream>
-#include <stdexcept>
+#include <string>
 
 using namespace std;
+
+typedef double (*FuncPtr)(double);
+
+const double EPSILON = 0.0001;
+const double REFERENCE_ROOT = 0.5629;
+const int MAX_ITERATIONS = 1000;
+
+struct MethodResult
+{
+    double root;
+    int iterations;
+};
 
 double equation(double x)
 {
@@ -29,115 +41,132 @@ double iterationFunction(double x)
     return cos(sqrt(1.0 - 0.3 * x * x * x));
 }
 
-double fixedPointIteration(double (*function)(double), double initial,
-                           double epsilon, int& iterations)
+MethodResult bisection(FuncPtr function, double a, double b, double epsilon)
 {
-    if (function == nullptr || epsilon <= 0.0)
-        throw invalid_argument("Некорректные параметры метода итераций.");
-
-    const int maxIterations = 10000;
-    double current = initial;
-    for (int number = 1; number <= maxIterations; ++number)
+    double fa = function(a);
+    int k = 0;
+    cout << "\nМетод половинного деления\n";
+    cout << "k\ta_k\t\tb_k\t\tc_k\t\tF(c_k)\t\t|b_k-a_k|\n";
+    while (fabs(b - a) > 2.0 * epsilon && k < MAX_ITERATIONS)
     {
-        double next = function(current);
-        if (abs(next - current) <= epsilon)
-        {
-            iterations = number;
-            return next;
-        }
-        current = next;
-    }
-    throw runtime_error("Метод итераций не сошёлся за 10000 шагов.");
-}
-
-double bisection(double (*function)(double), double left, double right,
-                 double epsilon, int& iterations)
-{
-    if (function == nullptr || left >= right || epsilon <= 0.0 ||
-        function(left) * function(right) > 0.0)
-        throw invalid_argument("На концах отрезка должны быть разные знаки функции.");
-
-    const int maxIterations = 10000;
-    iterations = 0;
-    while ((right - left) / 2.0 > epsilon && iterations < maxIterations)
-    {
-        double middle = (left + right) / 2.0;
-        if (function(left) * function(middle) <= 0.0)
-            right = middle;
+        const double c = (a + b) / 2.0;
+        const double fc = function(c);
+        ++k;
+        cout << k << '\t' << a << '\t' << b << '\t' << c << '\t'
+             << fc << '\t' << fabs(b - a) << '\n';
+        if (fa * fc < 0.0)
+            b = c;
         else
-            left = middle;
-        ++iterations;
+        {
+            a = c;
+            fa = fc;
+        }
     }
-
-    if ((right - left) / 2.0 > epsilon)
-        throw runtime_error("Метод половинного деления не достиг заданной точности.");
-    return (left + right) / 2.0;
+    const double root = (a + b) / 2.0;
+    return {root, k};
 }
 
-double newton(double (*function)(double), double (*functionDerivative)(double),
-              double initial, double epsilon, int& iterations)
+MethodResult newton(FuncPtr function, FuncPtr functionDerivative,
+                    double initial, double epsilon)
 {
-    if (function == nullptr || functionDerivative == nullptr || epsilon <= 0.0)
-        throw invalid_argument("Некорректные параметры метода Ньютона.");
-
-    const int maxIterations = 10000;
     double current = initial;
-    for (int number = 1; number <= maxIterations; ++number)
+    int k = 0;
+    cout << "\nМетод Ньютона\n";
+    cout << "k\tx_k\t\tF(x_k)\t\tF'(x_k)\t\tx_(k+1)\t\t|dx|\n";
+    while (k < MAX_ITERATIONS)
     {
-        double slope = functionDerivative(current);
-        if (abs(slope) < 1e-14)
-            throw runtime_error("Производная слишком близка к нулю.");
-
-        double next = current - function(current) / slope;
-        if (abs(next - current) <= epsilon)
+        const double fx = function(current);
+        const double dfx = functionDerivative(current);
+        if (fabs(dfx) < 1e-14)
+            return {current, k};
+        const double next = current - fx / dfx;
+        cout << k << '\t' << current << '\t' << fx << '\t' << dfx << '\t'
+             << next << '\t' << fabs(next - current) << '\n';
+        ++k;
+        if (fabs(next - current) <= epsilon)
         {
-            iterations = number;
-            return next;
+            current = next;
+            return {current, k};
         }
         current = next;
     }
-    throw runtime_error("Метод Ньютона не сошёлся за 10000 шагов.");
+    return {current, k};
 }
 
-void printResult(const string& method, double root, int iterations)
+MethodResult fixedPoint(FuncPtr phi, double initial, double epsilon)
 {
-    const double referenceRoot = 0.5629;
-    cout << "\n" << method << endl;
-    cout << fixed << setprecision(10);
-    cout << "Корень: " << root << endl;
-    cout << scientific << setprecision(6);
-    cout << "Невязка F(x): " << equation(root) << endl;
-    cout << "Абсолютная ошибка: " << abs(root - referenceRoot) << endl;
-    cout << "Итераций: " << iterations << endl;
+    double current = initial;
+    int k = 0;
+    cout << "\nМетод простых итераций\n";
+    cout << "k\tx_k\t\tphi(x_k)\t|x_(k+1)-x_k|\n";
+    while (k < MAX_ITERATIONS)
+    {
+        const double next = phi(current);
+        cout << k << '\t' << current << '\t' << next << '\t'
+             << fabs(next - current) << '\n';
+        ++k;
+        if (fabs(next - current) <= epsilon)
+        {
+            current = next;
+            return {current, k};
+        }
+        current = next;
+    }
+    return {current, k};
+}
+
+void printResult(const string& method, const MethodResult& result)
+{
+    cout << "\n" << method << '\n';
+    cout << "Корень: " << result.root << '\n';
+    cout << "Эталонный корень: " << REFERENCE_ROOT << '\n';
+    cout << "Абсолютная ошибка: " << fabs(result.root - REFERENCE_ROOT) << '\n';
+    cout << "Невязка |F(x)|: " << fabs(equation(result.root)) << '\n';
+    cout << "Количество итераций: " << result.iterations << '\n';
 }
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
-    cout << "Численные методы решения нелинейных уравнений. Вариант 16." << endl;
-    cout << "F(x) = arccos(x) - sqrt(1 - 0.3x^3) = 0, отрезок [0; 1]." << endl;
+    setlocale(LC_ALL, ".UTF8");
+    cout << fixed << setprecision(10);
+    cout << "Нелинейные уравнения. Вариант 16\n";
+    cout << "F(x) = arccos(x) - sqrt(1 - 0.3x^3) = 0\n";
+    cout << "Отрезок [0; 1], epsilon = " << EPSILON << '\n';
+    cout << "F(0) = " << equation(0.0) << ", F(1) = " << equation(1.0) << '\n';
+    cout << "F(0.8) * F''(0.8) = " << equation(0.8) * secondDerivative(0.8) << '\n';
+    cout << "1 — половинное деление; 2 — Ньютон; 3 — простые итерации; 4 — все методы; 0 — выход\n";
+    cout << "Выберите действие: ";
 
-    const double epsilon = 0.0001;
-    cout << fixed << setprecision(6);
-    cout << "Точность epsilon: " << epsilon << endl;
-    cout << "Эталонное значение: " << setprecision(4) << 0.5629 << endl;
-    cout << "F(0) = " << setprecision(10) << equation(0.0)
-         << ", F(1) = " << equation(1.0) << endl;
-    cout << "F(0.8) * F''(0.8) = "
-         << equation(0.8) * secondDerivative(0.8) << " > 0" << endl;
+    int choice;
+    cin >> choice;
+    if (!cin || choice == 0)
+        return 0;
 
-    int iterationCount = 0;
-    double root = fixedPointIteration(iterationFunction, 0.5, epsilon, iterationCount);
-    printResult("Метод итераций", root, iterationCount);
-
-    int bisectionCount = 0;
-    root = bisection(equation, 0.0, 1.0, epsilon, bisectionCount);
-    printResult("Метод половинного деления", root, bisectionCount);
-
-    cout << "\nНачальное приближение x0 = 0.8 для метода Ньютона." << endl;
-    int newtonCount = 0;
-    root = newton(equation, derivative, 0.8, epsilon, newtonCount);
-    printResult("Метод Ньютона", root, newtonCount);
-
+    if (choice == 4)
+    {
+        const MethodResult bisectionResult = bisection(equation, 0.0, 1.0, EPSILON);
+        const MethodResult newtonResult = newton(equation, derivative, 0.8, EPSILON);
+        const MethodResult fixedPointResult = fixedPoint(iterationFunction, 0.5, EPSILON);
+        cout << "\nИтоговое сравнение\n";
+        printResult("Метод половинного деления", bisectionResult);
+        printResult("Метод Ньютона", newtonResult);
+        printResult("Метод простых итераций", fixedPointResult);
+        return 0;
+    }
+    if (choice == 1)
+    {
+        const MethodResult result = bisection(equation, 0.0, 1.0, EPSILON);
+        printResult("Метод половинного деления", result);
+    }
+    else if (choice == 2)
+    {
+        const MethodResult result = newton(equation, derivative, 0.8, EPSILON);
+        printResult("Метод Ньютона", result);
+    }
+    else if (choice == 3)
+    {
+        const MethodResult result = fixedPoint(iterationFunction, 0.5, EPSILON);
+        printResult("Метод простых итераций", result);
+    }
     return 0;
 }

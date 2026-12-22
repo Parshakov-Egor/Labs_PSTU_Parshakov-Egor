@@ -1,110 +1,90 @@
-// Дополнительное задание 14.
-// Задача о восьми ферзях: расставить ферзей на доске 8 x 8 так,
-// чтобы ни один из них не атаковал другого. Используется поиск с возвратом.
-
-#include <iostream>
 #include <clocale>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
 
 using namespace std;
 
-const int BOARD_SIZE = 8;
-int board[BOARD_SIZE][BOARD_SIZE] = {};
+int boardSize = 8;
+vector<int> queenColumn;
 int solutionCount = 0;
+bool traceEnabled = false;
 
-// Выводим только первые три решения полностью.
-// Всего решений 92, поэтому печать всех досок сделала бы вывод слишком длинным.
 void printBoard()
 {
-    for (int row = 0; row < BOARD_SIZE; ++row)
+    for (int row = 0; row < boardSize; ++row)
     {
-        for (int column = 0; column < BOARD_SIZE; ++column)
-            cout << (board[row][column] ? " Ф " : " . ");
-        cout << endl;
+        for (int column = 0; column < boardSize; ++column)
+            cout << (queenColumn[row] == column ? " Ф " : " . ");
+        cout << '\n';
     }
 }
 
-// Проверка клетки перед установкой ферзя.
-// Предыдущие строки ещё не обработаны ниже текущей строки, поэтому достаточно
-// проверить столбец выше и две верхние диагонали.
 bool isSafe(int row, int column)
 {
-    // Вертикаль вверх: два ферзя не должны находиться в одном столбце.
-    for (int i = 0; i < row; ++i)
+    for (int previous = 0; previous < row; ++previous)
     {
-        if (board[i][column])
+        if (queenColumn[previous] == column
+            || abs(queenColumn[previous] - column) == row - previous)
             return false;
     }
-
-    // Левая верхняя диагональ.
-    for (int i = 1; row - i >= 0 && column - i >= 0; ++i)
-    {
-        if (board[row - i][column - i])
-            return false;
-    }
-
-    // Правая верхняя диагональ.
-    for (int i = 1; row - i >= 0 && column + i < BOARD_SIZE; ++i)
-    {
-        if (board[row - i][column + i])
-            return false;
-    }
-
     return true;
 }
 
-// Рекурсивная функция размещает по одному ферзю в каждой строке.
 void solve(int row)
 {
-    // Если номер строки стал 8, все строки с 0 по 7 уже содержат ферзей.
-    if (row == BOARD_SIZE)
+    if (row == boardSize)
     {
         ++solutionCount;
-        cout << "Найдено решение № " << solutionCount << "." << endl;
-
+        cout << "Найдено решение № " << solutionCount << '\n';
         if (solutionCount <= 3)
-        {
             printBoard();
-            cout << endl;
-        }
         return;
     }
 
-    // Перебираем все столбцы текущей строки.
-    for (int column = 0; column < BOARD_SIZE; ++column)
+    for (int column = 0; column < boardSize; ++column)
     {
+        if (traceEnabled)
+            cout << "Проверка: строка " << row + 1 << ", столбец " << column + 1 << '\n';
         if (isSafe(row, column))
         {
-            // Делаем пробный ход.
-            board[row][column] = 1;
-
-            // Переходим к следующей строке. Если ветка окажется неудачной,
-            // рекурсия вернётся сюда и продолжит перебор столбцов.
+            queenColumn[row] = column;
+            if (traceEnabled)
+                cout << "Ферзь поставлен; переход к строке " << row + 2 << '\n';
             solve(row + 1);
-
-            // Возврат назад: убираем ферзя, чтобы попробовать другую клетку.
-            board[row][column] = 0;
+            queenColumn[row] = -1;
+            if (traceEnabled)
+                cout << "Возврат: ферзь снят со строки " << row + 1 << '\n';
         }
     }
 }
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
-
-    cout << "Задача о восьми ферзях." << endl;
-    cout << "Ф — ферзь, точка — пустая клетка." << endl;
-    cout << "Запускаю рекурсивный поиск с возвратом.\n" << endl;
+    setlocale(LC_ALL, ".UTF8");
+    cout << "Задача о N ферзях\n";
+    cout << "Введите размер доски N (1 <= N <= 12): ";
+    cin >> boardSize;
+    if (!cin || boardSize < 1 || boardSize > 12)
+    {
+        cout << "Ошибка: N должно быть от 1 до 12.\n";
+        return 0;
+    }
+    cout << "Включить подробную трассировку? 1 — да, 0 — нет: ";
+    int traceChoice;
+    cin >> traceChoice;
+    traceEnabled = traceChoice == 1;
+    queenColumn.assign(boardSize, -1);
 
     solve(0);
-
-    cout << "Поиск завершён. Всего найдено расстановок: "
-         << solutionCount << "." << endl;
-    cout << "На доске полностью показаны первые три решения." << endl;
-
-    if (solutionCount == 92)
-        cout << "Контроль совпал с известным количеством решений: 92." << endl;
-    else
-        cout << "Внимание: количество решений отличается от ожидаемых 92." << endl;
-
+    cout << "Всего решений: " << solutionCount << '\n';
+    cout << "Полностью показаны не более первых трёх расстановок.\n";
+    if (boardSize == 8)
+    {
+        if (solutionCount == 92)
+            cout << "Контроль пройден: для N = 8 существует 92 решения.\n";
+        else
+            cout << "Ошибка: ожидалось 92 решения.\n";
+    }
     return 0;
 }

@@ -1,70 +1,43 @@
-// Обнуление областей матрицы относительно диагоналей.
-// Строятся три результата: нули выше главной диагонали, нули выше побочной
-// диагонали и нули в объединении этих областей. Исходная матрица сохраняется.
-
 #include <clocale>
-#include <iomanip>
 #include <iostream>
+#include <vector>
 
 using namespace std;
 
-const int MAX_SIZE = 15;
-
-void printMatrix(const int matrix[MAX_SIZE][MAX_SIZE], int n, const char* title)
-{
-    cout << "\n" << title << endl;
-    for (int i = 0; i < n; ++i)
-    {
-        for (int j = 0; j < n; ++j)
-            cout << setw(4) << matrix[i][j];
-        cout << endl;
-    }
-}
-
 int main()
 {
-    setlocale(LC_ALL, "Russian");
-    cout << "Сравнение областей выше главной и побочной диагоналей." << endl;
+    setlocale(LC_ALL, ".UTF8");
 
     int n;
-    cout << "Введите размер квадратной матрицы (2–15): ";
+    cout << "Обнуление элементов одновременно выше двух диагоналей\n";
+    cout << "Введите размер квадратной матрицы от 2 до 50: ";
     cin >> n;
-    if (!cin || n < 2 || n > MAX_SIZE)
+    if (!cin || n < 2 || n > 50)
     {
-        cout << "Ошибка: введено недопустимое значение размера." << endl;
-        return 1;
+        cout << "Ошибка: размер должен быть целым числом от 2 до 50.\n";
+        return 0;
     }
 
-    int original[MAX_SIZE][MAX_SIZE]{};
-    int aboveMain[MAX_SIZE][MAX_SIZE]{};
-    int aboveSecondary[MAX_SIZE][MAX_SIZE]{};
-    int combined[MAX_SIZE][MAX_SIZE]{};
-
+    // Главная диагональ задаётся i == j, побочная — i + j == n - 1.
+    // Условие i < j означает выше главной, а i + j < n - 1 — выше побочной.
+    vector<vector<int>> matrix(n, vector<int>(n, 1));
     for (int i = 0; i < n; ++i)
     {
         for (int j = 0; j < n; ++j)
         {
-            original[i][j] = i * n + j + 1;
-
-            // i < j означает, что столбец находится правее главной диагонали.
-            bool mainCondition = i < j;
-            // i + j < n - 1 выделяет клетки выше побочной диагонали.
-            bool secondaryCondition = i + j < n - 1;
-
-            aboveMain[i][j] = mainCondition ? 0 : original[i][j];
-            aboveSecondary[i][j] = secondaryCondition ? 0 : original[i][j];
-            combined[i][j] = (mainCondition || secondaryCondition) ? 0 : original[i][j];
-
-            cout << "Ячейка [" << i << "][" << j << "]: выше главной — "
-                 << (mainCondition ? "да" : "нет") << ", выше побочной — "
-                 << (secondaryCondition ? "да" : "нет") << "." << endl;
+            if (i < j && i + j < n - 1)
+                matrix[i][j] = 0;
         }
     }
 
-    printMatrix(original, n, "Исходная матрица:");
-    printMatrix(aboveMain, n, "Нули выше главной диагонали:");
-    printMatrix(aboveSecondary, n, "Нули выше побочной диагонали:");
-    printMatrix(combined, n, "Нули в объединении двух областей:");
-    cout << "\nВсе три варианта построены из одной исходной матрицы." << endl;
+    cout << "Главная диагональ: i == j\n";
+    cout << "Побочная диагональ: i + j == n - 1\n";
+    cout << "Готовая матрица:\n";
+    for (int i = 0; i < n; ++i)
+    {
+        for (int j = 0; j < n; ++j)
+            cout << matrix[i][j] << ' ';
+        cout << '\n';
+    }
     return 0;
 }

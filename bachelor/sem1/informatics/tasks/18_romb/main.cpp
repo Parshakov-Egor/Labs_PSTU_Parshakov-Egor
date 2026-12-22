@@ -1,68 +1,47 @@
 #include <clocale>
+#include <cstdlib>
 #include <iostream>
-using namespace std;
+#include <string>
+#include <vector>
 
-const int N = 7;   // размер сетки: N строк и N столбцов
+using namespace std;
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
-    int a[N][N];   // матрица для рисунка:
-    //  1  — точка на контуре ромба
-    //  0  — клетка внутри ромба
-    // -1  — клетка снаружи (её мы не печатаем)
+    setlocale(LC_ALL, ".UTF8");
 
-    int c1 = (N - 1) / 2;   // левый из двух центральных столбцов
-    int c2 = N / 2;         // правый из двух центральных столбцов
-    // (для нечётного N значения совпадают)
-
-    cout << "=== Рисуем ромб в сетке " << N << " x " << N << " ===" << endl;
-    cout << endl;
-
-    //  Заполнение матрицы
-    for (int i = 0; i < N; i++)
+    int n;
+    cout << "Ромб в квадратной матрице\n";
+    cout << "Введите нечётный размер от 3 до 99: ";
+    cin >> n;
+    if (!cin || n < 3 || n > 99 || n % 2 == 0)
     {
-        // Считаем расстояние от текущей строки до верхнего или нижнего края.
-        // Чем ближе к краю — тем меньше это число, значит ромб там уже.
-        int w;
-        if (i < N - 1 - i)
-            w = i;              // строка ближе к верху
-        else
-            w = N - 1 - i;      // строка ближе к низу
+        cout << "Ошибка: размер должен быть нечётным числом от 3 до 99.\n";
+        return 0;
+    }
 
-        int left = c1 - w;     // левая граница контура в этой строке
-        int right = c2 + w;     // правая граница контура в этой строке
-
-        for (int j = 0; j < N; j++)
+    // Символы заранее заполняют всю матрицу, поэтому внешняя область остаётся пустой.
+    vector<string> picture(n, string(n, ' '));
+    const int center = n / 2;
+    for (int i = 0; i < n; ++i)
+    {
+        for (int j = 0; j < n; ++j)
         {
-            if (j == left || j == right)
-                a[i][j] = 1;        // попали на контур ромба
-            else if (j > left && j < right)
-                a[i][j] = 0;        // попали внутрь ромба
-            else
-                a[i][j] = -1;       // попали снаружи
+            const int distance = abs(i - center) + abs(j - center);
+            if (distance == center)
+                picture[i][j] = '1';
+            else if (distance < center)
+                picture[i][j] = '0';
         }
     }
 
-    //  Вывод результата на экран
-    cout << "Готовая картинка:" << endl;
-    cout << "(1 — контур, 0 — внутренность, пустое место — снаружи)" << endl;
-    cout << endl;
-
-    for (int i = 0; i < N; i++)
+    cout << "Готовая матрица:\n";
+    for (int i = 0; i < n; ++i)
     {
-        for (int j = 0; j < N; j++)
-        {
-            if (a[i][j] == -1)
-                cout << "  ";           // снаружи ничего не рисуем
-            else
-                cout << a[i][j] << " "; // печатаем 1 или 0 с пробелом
-        }
-        cout << endl;                   // переходим на новую строку
+        for (int j = 0; j < n; ++j)
+            cout << picture[i][j] << ' ';
+        cout << '\n';
     }
-
-    cout << endl;
-    cout << "=== Готово. Ромб построен. ===" << endl;
-
+    cout << "1 — граница, 0 — внутренняя область, пробел — снаружи.\n";
     return 0;
 }

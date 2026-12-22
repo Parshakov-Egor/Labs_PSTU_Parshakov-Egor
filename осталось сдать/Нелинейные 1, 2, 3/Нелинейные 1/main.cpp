@@ -14,7 +14,7 @@ double equation(double x)
 
 // Указатель на функцию позволяет использовать решатель с другими уравнениями.
 double bisection(double (*function)(double), double left, double right,
-                 double epsilon, int& iterations)
+    double epsilon, int& iterations)
 {
     if (function == nullptr || left >= right || epsilon <= 0.0)
         throw invalid_argument("Некорректные параметры метода половинного деления.");

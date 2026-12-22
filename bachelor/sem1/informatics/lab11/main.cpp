@@ -1,315 +1,650 @@
-// Лабораторная работа № 11, вариант 16.
-// Тема: информационные динамические структуры.
-// Реализован двунаправленный список записей со строковым ключевым полем.
-// Операции: создание, добавление K элементов в конец, удаление по ключу,
-// печать, сохранение в файл, уничтожение и восстановление из файла.
-
-#include <clocale> // Русская локаль для сообщений
-#include <fstream>  // Сохранение и восстановление списка
-#include <iostream> // Диалог и пояснительные сообщения
-#include <limits>   // Корректный переход от cin >> к getline
-#include <new>      // nothrow — проверка выделения памяти без исключения
-#include <string>   // Строковый ключ записи
+#include <clocale>
+#include <fstream>
+#include <iostream>
+#include <limits>
+#include <string>
+#include <vector>
 
 using namespace std;
 
-// Узел содержит данные и два указателя: на предыдущий и следующий элементы.
-// Благодаря prev удаление узла не требует отдельного поиска его предшественника.
-struct Node
+struct SinglyList
 {
-    string key;
-    Node* prev;
-    Node* next;
+    struct Node
+    {
+        int value;
+        Node* next;
+    };
+
+    Node* head = nullptr;
+    int size = 0;
+
+    ~SinglyList() { clear(false); }
+
+    void print(const string& title = "односвязный список") const
+    {
+        cout << "Состояние (" << title << ", " << size << "): ";
+        for (Node* current = head; current != nullptr; current = current->next)
+            cout << current->value << ' ';
+        if (head == nullptr)
+            cout << "пусто";
+        cout << '\n';
+    }
+
+    void clear(bool announce = true)
+    {
+        while (head != nullptr)
+        {
+            Node* removed = head;
+            head = head->next;
+            delete removed;
+        }
+        size = 0;
+        if (announce)
+            cout << "Память освобождена. Состояние: пусто.\n";
+    }
+
+    void pushFront(int value)
+    {
+        cout << "Поэтапные шаги: новый узел связывается с прежней головой.\n";
+        head = new Node{value, head};
+        ++size;
+        print();
+    }
+
+    void pushBack(int value)
+    {
+        cout << "Поэтапные шаги: добавление в конец.\n";
+        Node* node = new Node{value, nullptr};
+        if (head == nullptr)
+            head = node;
+        else
+        {
+            Node* current = head;
+            while (current->next != nullptr)
+            {
+                cout << "Указатель переходит от " << current->value << " к следующему узлу.\n";
+                current = current->next;
+            }
+            current->next = node;
+        }
+        ++size;
+        print();
+    }
+
+    bool insertAt(int index, int value)
+    {
+        if (index < 0 || index > size)
+        {
+            cout << "Ошибка: индекс вставки вне допустимого диапазона.\n";
+            return false;
+        }
+        if (index == 0)
+        {
+            pushFront(value);
+            return true;
+        }
+        if (index == size)
+        {
+            pushBack(value);
+            return true;
+        }
+        cout << "Поэтапные шаги: поиск узла перед позицией " << index << ".\n";
+        Node* previous = head;
+        for (int i = 1; i < index; ++i)
+        {
+            previous = previous->next;
+            cout << "Пройден узел " << previous->value << ".\n";
+        }
+        Node* node = new Node{value, previous->next};
+        previous->next = node;
+        ++size;
+        print();
+        return true;
+    }
+
+    bool removeAt(int index)
+    {
+        if (index < 0 || index >= size)
+        {
+            cout << "Ошибка: индекс удаления вне допустимого диапазона.\n";
+            return false;
+        }
+        cout << "Поэтапные шаги: удаление позиции " << index << ".\n";
+        Node* removed = head;
+        if (index == 0)
+            head = removed->next;
+        else
+        {
+            Node* previous = head;
+            for (int i = 1; i < index; ++i)
+            {
+                previous = previous->next;
+                cout << "Указатель перемещён к узлу " << previous->value << ".\n";
+            }
+            removed = previous->next;
+            previous->next = removed->next;
+        }
+        cout << "Удаляется значение " << removed->value << ".\n";
+        delete removed;
+        --size;
+        print();
+        return true;
+    }
+
+    bool removeValue(int value)
+    {
+        const int index = find(value);
+        if (index < 0)
+        {
+            cout << "Значение не найдено; структура не изменена.\n";
+            return false;
+        }
+        return removeAt(index);
+    }
+
+    int find(int value) const
+    {
+        cout << "Поэтапные шаги: последовательный поиск значения " << value << ".\n";
+        int index = 0;
+        for (Node* current = head; current != nullptr; current = current->next)
+        {
+            cout << "Проверяется индекс " << index << ", значение " << current->value << ".\n";
+            if (current->value == value)
+                return index;
+            ++index;
+        }
+        return -1;
+    }
+
+    void removeEven()
+    {
+        cout << "Дополнительная операция: удаление чётных значений.\n";
+        int index = 0;
+        while (index < size)
+        {
+            Node* current = head;
+            for (int i = 0; i < index; ++i)
+                current = current->next;
+            if (current->value % 2 == 0)
+                removeAt(index);
+            else
+                ++index;
+        }
+        print();
+    }
+
+    void variant16() { removeEven(); }
+
+    bool save(const string& fileName) const
+    {
+        ofstream output(fileName);
+        if (!output)
+        {
+            cout << "Ошибка открытия файла для сохранения.\n";
+            return false;
+        }
+        output << size << '\n';
+        for (Node* current = head; current != nullptr; current = current->next)
+            output << current->value << '\n';
+        cout << "Сохранение завершено: " << fileName << ".\n";
+        return static_cast<bool>(output);
+    }
+
+    bool load(const string& fileName)
+    {
+        ifstream input(fileName);
+        int count;
+        if (!input || !(input >> count) || count < 0)
+        {
+            cout << "Ошибка чтения файла.\n";
+            return false;
+        }
+        clear(false);
+        for (int i = 0; i < count; ++i)
+        {
+            int value;
+            if (!(input >> value))
+            {
+                clear(false);
+                cout << "Ошибка: файл содержит недостаточно данных.\n";
+                return false;
+            }
+            pushBack(value);
+        }
+        cout << "Восстановление завершено: " << fileName << ".\n";
+        print();
+        return true;
+    }
 };
 
-// Список полностью описывается указателями на начало и конец.
-// tail позволяет добавлять очередной элемент в конец за одну операцию.
-struct List
+struct DoublyList
 {
+    struct Node
+    {
+        int value;
+        Node* prev;
+        Node* next;
+    };
+
     Node* head = nullptr;
     Node* tail = nullptr;
     int size = 0;
+
+    ~DoublyList() { clear(false); }
+
+    void print(const string& title = "двусвязный список") const
+    {
+        cout << "Состояние (" << title << ", " << size << "): ";
+        for (Node* current = head; current != nullptr; current = current->next)
+            cout << current->value << ' ';
+        if (head == nullptr)
+            cout << "пусто";
+        cout << '\n';
+    }
+
+    void clear(bool announce = true)
+    {
+        Node* current = head;
+        while (current != nullptr)
+        {
+            Node* next = current->next;
+            delete current;
+            current = next;
+        }
+        head = nullptr;
+        tail = nullptr;
+        size = 0;
+        if (announce)
+            cout << "Память освобождена. Состояние: пусто.\n";
+    }
+
+    void pushFront(int value)
+    {
+        cout << "Поэтапные шаги: новый узел становится головой.\n";
+        Node* node = new Node{value, nullptr, head};
+        if (head != nullptr)
+            head->prev = node;
+        else
+            tail = node;
+        head = node;
+        ++size;
+        print();
+    }
+
+    void pushBack(int value)
+    {
+        cout << "Поэтапные шаги: новый узел связывается с прежним хвостом.\n";
+        Node* node = new Node{value, tail, nullptr};
+        if (tail != nullptr)
+            tail->next = node;
+        else
+            head = node;
+        tail = node;
+        ++size;
+        print();
+    }
+
+    bool insertAt(int index, int value)
+    {
+        if (index < 0 || index > size)
+        {
+            cout << "Ошибка: индекс вставки вне допустимого диапазона.\n";
+            return false;
+        }
+        if (index == 0)
+        {
+            pushFront(value);
+            return true;
+        }
+        if (index == size)
+        {
+            pushBack(value);
+            return true;
+        }
+        cout << "Поэтапные шаги: движение от головы к позиции " << index << ".\n";
+        Node* current = head;
+        for (int i = 0; i < index; ++i)
+        {
+            current = current->next;
+            cout << "Проверен узел со значением " << current->value << ".\n";
+        }
+        Node* node = new Node{value, current->prev, current};
+        current->prev->next = node;
+        current->prev = node;
+        ++size;
+        print();
+        return true;
+    }
+
+    bool removeAt(int index)
+    {
+        if (index < 0 || index >= size)
+        {
+            cout << "Ошибка: индекс удаления вне допустимого диапазона.\n";
+            return false;
+        }
+        cout << "Поэтапные шаги: поиск удаляемого узла.\n";
+        Node* current = head;
+        for (int i = 0; i < index; ++i)
+        {
+            current = current->next;
+            cout << "Переход по next к значению " << current->value << ".\n";
+        }
+        if (current->prev != nullptr)
+            current->prev->next = current->next;
+        else
+            head = current->next;
+        if (current->next != nullptr)
+            current->next->prev = current->prev;
+        else
+            tail = current->prev;
+        cout << "Связи prev и next перестроены; удаляется " << current->value << ".\n";
+        delete current;
+        --size;
+        print();
+        return true;
+    }
+
+    int find(int value) const
+    {
+        cout << "Поэтапные шаги: поиск ключа " << value << ".\n";
+        int index = 0;
+        for (Node* current = head; current != nullptr; current = current->next)
+        {
+            cout << "Индекс " << index << ", ключ " << current->value << ".\n";
+            if (current->value == value)
+                return index;
+            ++index;
+        }
+        return -1;
+    }
+
+    bool removeValue(int value)
+    {
+        const int index = find(value);
+        if (index < 0)
+        {
+            cout << "Ключ не найден; список не изменён.\n";
+            return false;
+        }
+        return removeAt(index);
+    }
+
+    void variant16()
+    {
+        int key;
+        int count;
+        cout << "Вариант 16: введите удаляемый ключ и количество K: ";
+        cin >> key >> count;
+        if (!cin || count < 0)
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Ошибка: K должно быть неотрицательным.\n";
+            return;
+        }
+        removeValue(key);
+        for (int i = 0; i < count; ++i)
+        {
+            int value;
+            cout << "Новый элемент " << i + 1 << ": ";
+            cin >> value;
+            if (!cin)
+            {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Ошибка ввода; добавление остановлено.\n";
+                return;
+            }
+            pushBack(value);
+        }
+    }
+
+    bool save(const string& fileName) const
+    {
+        ofstream output(fileName);
+        if (!output)
+        {
+            cout << "Ошибка открытия файла для сохранения.\n";
+            return false;
+        }
+        output << size << '\n';
+        for (Node* current = head; current != nullptr; current = current->next)
+            output << current->value << '\n';
+        cout << "Сохранение завершено: " << fileName << ".\n";
+        return static_cast<bool>(output);
+    }
+
+    bool load(const string& fileName)
+    {
+        ifstream input(fileName);
+        int count;
+        if (!input || !(input >> count) || count < 0)
+        {
+            cout << "Ошибка чтения файла.\n";
+            return false;
+        }
+        clear(false);
+        for (int i = 0; i < count; ++i)
+        {
+            int value;
+            if (!(input >> value))
+            {
+                clear(false);
+                cout << "Ошибка: файл содержит недостаточно данных.\n";
+                return false;
+            }
+            pushBack(value);
+        }
+        cout << "Восстановление завершено: " << fileName << ".\n";
+        print();
+        return true;
+    }
 };
 
-void clearLine()
+struct Stack
 {
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-}
+    SinglyList list;
 
-// Добавление в конец учитывает два случая: пустой и непустой список.
-// В обоих случаях обновляются head, tail и счётчик количества элементов.
-bool append(List& list, const string& key)
+    void print(const string& title = "стек, от вершины") const { list.print(title); }
+    void clear(bool announce = true) { list.clear(announce); }
+    void pushFront(int value) { list.pushBack(value); }
+    void pushBack(int value) { list.pushFront(value); }
+    bool insertAt(int index, int value) { return list.insertAt(index, value); }
+    bool removeAt(int index) { return list.removeAt(index); }
+    bool removeValue(int value) { return list.removeValue(value); }
+    int find(int value) const { return list.find(value); }
+    void variant16() { list.removeEven(); }
+    bool save(const string& fileName) const { return list.save(fileName); }
+    bool load(const string& fileName) { return list.load(fileName); }
+};
+
+struct Queue
 {
-    Node* node = new (nothrow) Node{key, list.tail, nullptr};
-    if (node == nullptr)
-    {
-        cout << "Ошибка: память для нового узла не выделена." << endl;
-        return false;
-    }
+    SinglyList list;
 
-    if (list.tail == nullptr)
-        list.head = node;          // До этого список был пуст.
-    else
-        list.tail->next = node;    // Старый последний узел связывается с новым.
-    list.tail = node;
-    ++list.size;
+    void print(const string& title = "очередь, от начала") const { list.print(title); }
+    void clear(bool announce = true) { list.clear(announce); }
+    void pushFront(int value) { list.pushFront(value); }
+    void pushBack(int value) { list.pushBack(value); }
+    bool insertAt(int index, int value) { return list.insertAt(index, value); }
+    bool removeAt(int index) { return list.removeAt(index); }
+    bool removeValue(int value) { return list.removeValue(value); }
+    int find(int value) const { return list.find(value); }
+    void variant16() { list.removeEven(); }
+    bool save(const string& fileName) const { return list.save(fileName); }
+    bool load(const string& fileName) { return list.load(fileName); }
+};
 
-    cout << "В конец добавлен ключ \"" << key
-         << "\". Теперь элементов: " << list.size << "." << endl;
-    return true;
-}
-
-// Создание списка сводится к последовательному добавлению введённых ключей.
-bool createList(List& list)
+template <typename Structure>
+void runStructure(Structure& structure, const string& title)
 {
-    int count;
-    cout << "Введите количество элементов нового списка: ";
-    cin >> count;
-    if (!cin || count < 1)
+    int choice = -1;
+    while (choice != 0)
     {
-        cout << "Ошибка: начальное количество должно быть положительным." << endl;
-        return false;
-    }
-    clearLine();
-
-    for (int i = 0; i < count; ++i)
-    {
-        cout << "Ключ элемента № " << i + 1 << ": ";
-        string key;
-        getline(cin, key);
-        if (!cin || key.empty())
+        cout << "\n" << title << "\n"
+             << "1 — создать; 2 — печать; 3 — добавить в начало; 4 — добавить в конец;\n"
+             << "5 — вставка по индексу; 6 — удаление по индексу; 7 — удаление по значению;\n"
+             << "8 — поиск; 9 — вариант 16 / дополнительная операция; 10 — сохранить;\n"
+             << "11 — восстановить; 12 — очистить; 0 — вернуться к выбору структуры\n";
+        cout << "Операция: ";
+        cin >> choice;
+        if (!cin)
         {
-            cout << "Ошибка: пустой ключ не допускается." << endl;
-            return false;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Ошибка: ожидался номер операции.\n";
+            continue;
         }
-        if (!append(list, key))
-            return false;
-    }
-    cout << "Создание двунаправленного списка завершено." << endl;
-    return true;
-}
-
-// Печать идёт от головы к хвосту по указателям next.
-// Отдельное сообщение о пустом списке позволяет проверить уничтожение.
-void printList(const List& list, const char* heading)
-{
-    cout << "\n===== " << heading << " =====" << endl;
-    if (list.head == nullptr)
-    {
-        cout << "Список пустой." << endl;
-        return;
-    }
-
-    int position = 1;
-    for (const Node* current = list.head; current != nullptr; current = current->next)
-    {
-        cout << position << ") \"" << current->key << "\"";
-        if (current->prev != nullptr)
-            cout << " [предыдущий: \"" << current->prev->key << "\"]";
-        else
-            cout << " [предыдущего нет]";
-        if (current->next != nullptr)
-            cout << " [следующий: \"" << current->next->key << "\"]";
-        else
-            cout << " [следующего нет]";
-        cout << endl;
-        ++position;
-    }
-    cout << "Количество элементов: " << list.size << "." << endl;
-}
-
-// Удаляем первый узел с заданным ключом.
-// Рассматриваются краевые случаи: единственный узел, голова, хвост и середина.
-bool removeByKey(List& list, const string& key)
-{
-    Node* current = list.head;
-    while (current != nullptr && current->key != key)
-        current = current->next;
-
-    if (current == nullptr)
-    {
-        cout << "Элемент с ключом \"" << key << "\" не найден. Список не изменён." << endl;
-        return false;
-    }
-
-    if (current->prev != nullptr)
-        current->prev->next = current->next;
-    else
-        list.head = current->next;  // Удалялась голова списка.
-
-    if (current->next != nullptr)
-        current->next->prev = current->prev;
-    else
-        list.tail = current->prev;  // Удалялся хвост списка.
-
-    delete current;
-    --list.size;
-    cout << "Первый элемент с ключом \"" << key
-         << "\" удалён. Осталось элементов: " << list.size << "." << endl;
-    return true;
-}
-
-// Перед записью сохраняем число элементов. При восстановлении это число
-// позволяет отличить строки данных от служебной информации.
-bool saveToFile(const List& list, const char* fileName)
-{
-    ofstream output(fileName);
-    if (!output)
-    {
-        cout << "Ошибка: файл " << fileName << " не открыт для записи." << endl;
-        return false;
-    }
-
-    output << list.size << '\n';
-    for (const Node* current = list.head; current != nullptr; current = current->next)
-        output << current->key << '\n';
-    output.close();
-
-    if (!output)
-    {
-        cout << "Ошибка: не все элементы списка были записаны." << endl;
-        return false;
-    }
-    cout << "\nСписок сохранён в файл " << fileName
-         << ". Записано элементов: " << list.size << "." << endl;
-    return true;
-}
-
-// Уничтожение выполняется последовательно. Указатель next сохраняется заранее,
-// поскольку после delete current обращаться к полям удалённого узла нельзя.
-void destroyList(List& list)
-{
-    int deleted = 0;
-    Node* current = list.head;
-    while (current != nullptr)
-    {
-        Node* next = current->next;
-        delete current;
-        current = next;
-        ++deleted;
-    }
-    list.head = nullptr;
-    list.tail = nullptr;
-    list.size = 0;
-    cout << "Память списка освобождена. Удалено узлов: " << deleted << "." << endl;
-}
-
-// Восстановление создаёт новые узлы в том же порядке, в каком они были записаны.
-// Если чтение прервётся, частично созданный список уничтожается — утечки нет.
-bool loadFromFile(List& list, const char* fileName)
-{
-    if (list.head != nullptr)
-    {
-        cout << "Ошибка: восстанавливать можно только в пустой список." << endl;
-        return false;
-    }
-
-    ifstream input(fileName);
-    if (!input)
-    {
-        cout << "Ошибка: файл " << fileName << " не открыт для восстановления." << endl;
-        return false;
-    }
-
-    int count;
-    input >> count;
-    if (!input || count < 0)
-    {
-        cout << "Ошибка: в файле повреждено количество элементов." << endl;
-        return false;
-    }
-    input.ignore(numeric_limits<streamsize>::max(), '\n');
-
-    for (int i = 0; i < count; ++i)
-    {
-        string key;
-        getline(input, key);
-        if (!input || key.empty() || !append(list, key))
+        if (choice == 1)
         {
-            cout << "Ошибка: не удалось восстановить элемент № " << i + 1 << "." << endl;
-            destroyList(list);
-            return false;
+            int count;
+            cout << "Количество элементов (0–100): ";
+            cin >> count;
+            if (!cin || count < 0 || count > 100)
+            {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Ошибка: недопустимое количество.\n";
+                continue;
+            }
+            structure.clear(false);
+            for (int i = 0; i < count; ++i)
+            {
+                int value;
+                cout << "Элемент " << i + 1 << ": ";
+                cin >> value;
+                if (!cin)
+                {
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    cout << "Ошибка: создание прервано.\n";
+                    break;
+                }
+                structure.pushBack(value);
+            }
         }
+        else if (choice == 2)
+            structure.print();
+        else if (choice == 3 || choice == 4)
+        {
+            int value;
+            cout << "Значение: ";
+            cin >> value;
+            if (!cin)
+            {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Ошибка ввода значения.\n";
+                continue;
+            }
+            if (choice == 3)
+                structure.pushFront(value);
+            else
+                structure.pushBack(value);
+        }
+        else if (choice == 5)
+        {
+            int index;
+            int value;
+            cout << "Индекс и значение: ";
+            cin >> index >> value;
+            if (cin)
+                structure.insertAt(index, value);
+            else
+            {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Ошибка ввода.\n";
+            }
+        }
+        else if (choice == 6)
+        {
+            int index;
+            cout << "Индекс: ";
+            cin >> index;
+            if (cin)
+                structure.removeAt(index);
+            else
+            {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Ошибка ввода.\n";
+            }
+        }
+        else if (choice == 7 || choice == 8)
+        {
+            int value;
+            cout << "Значение: ";
+            cin >> value;
+            if (!cin)
+            {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Ошибка ввода.\n";
+                continue;
+            }
+            if (choice == 7)
+                structure.removeValue(value);
+            else
+            {
+                const int index = structure.find(value);
+                if (index >= 0)
+                    cout << "Найден индекс " << index << ".\n";
+                else
+                    cout << "Значение не найдено.\n";
+            }
+        }
+        else if (choice == 9)
+            structure.variant16();
+        else if (choice == 10 || choice == 11)
+        {
+            string fileName;
+            cout << "Имя файла: ";
+            cin >> fileName;
+            if (choice == 10)
+                structure.save(fileName);
+            else
+                structure.load(fileName);
+        }
+        else if (choice == 12)
+            structure.clear();
+        else if (choice != 0)
+            cout << "Неизвестная операция.\n";
     }
-
-    cout << "Восстановление завершено. Прочитано элементов: " << list.size << "." << endl;
-    return true;
 }
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
-    const char* fileName = "list.txt";
-    List list;
-
-    cout << "Лабораторная работа № 11. Двунаправленный список." << endl;
-    cout << "Вариант 16: удаление по строковому ключу и добавление K элементов." << endl;
-
-    if (!createList(list))
+    setlocale(LC_ALL, ".UTF8");
+    cout << "Лабораторная работа 11.1–11.3. Вариант 16\n";
+    cout << "1 — односвязный список; 2 — двусвязный список; 3 — стек; 4 — очередь; 0 — выход\n";
+    cout << "Выберите структуру: ";
+    int choice;
+    cin >> choice;
+    if (!cin)
+        return 0;
+    if (choice == 1)
     {
-        destroyList(list);
-        return 1;
+        SinglyList structure;
+        runStructure(structure, "11.1. Односвязный список");
     }
-    printList(list, "Исходный список");
-
-    cout << "\nВведите ключ удаляемого элемента: ";
-    string keyToRemove;
-    getline(cin, keyToRemove);
-    if (keyToRemove.empty())
+    else if (choice == 2)
     {
-        cout << "Ошибка: ключ для удаления не должен быть пустым." << endl;
-        destroyList(list);
-        return 1;
+        DoublyList structure;
+        runStructure(structure, "11.2. Двусвязный список");
     }
-    removeByKey(list, keyToRemove);
-    printList(list, "Список после удаления");
-
-    int k;
-    cout << "\nВведите K — количество элементов для добавления в конец: ";
-    cin >> k;
-    if (!cin || k < 0)
+    else if (choice == 3)
     {
-        cout << "Ошибка: K должно быть неотрицательным целым числом." << endl;
-        destroyList(list);
-        return 1;
+        Stack structure;
+        runStructure(structure, "11.3. Стек");
     }
-    clearLine();
-    for (int i = 0; i < k; ++i)
+    else if (choice == 4)
     {
-        cout << "Ключ добавляемого элемента № " << i + 1 << ": ";
-        string key;
-        getline(cin, key);
-        if (!cin || key.empty() || !append(list, key))
-        {
-            cout << "Ошибка: добавление прервано." << endl;
-            destroyList(list);
-            return 1;
-        }
+        Queue structure;
+        runStructure(structure, "11.3. Очередь");
     }
-    if (k == 0)
-        cout << "K = 0, поэтому новые элементы не добавлялись." << endl;
-    printList(list, "Список после добавления K элементов");
-
-    if (!saveToFile(list, fileName))
-    {
-        destroyList(list);
-        return 1;
-    }
-
-    // Специально уничтожаем список до восстановления: так проверяется,
-    // что файл действительно содержит достаточно данных для нового списка.
-    destroyList(list);
-    printList(list, "Проверка списка после уничтожения");
-
-    if (!loadFromFile(list, fileName))
-    {
-        destroyList(list);
-        return 1;
-    }
-    printList(list, "Список, восстановленный из файла");
-
-    destroyList(list);
-    printList(list, "Итоговая проверка освобождения памяти");
-    cout << "\nРабота с динамическим списком завершена без сохранения узлов в памяти." << endl;
+    else if (choice != 0)
+        cout << "Неизвестный тип структуры.\n";
     return 0;
 }

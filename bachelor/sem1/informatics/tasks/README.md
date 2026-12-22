@@ -18,11 +18,11 @@
 | 7 | Сортировка массива методом пузырька | [main.cpp](07_bubble_sort/main.cpp) | [PNG](07_bubble_sort/flowchart.png) |
 | 8 | Сортировка массива методом выбора | [main.cpp](08_selection_sort/main.cpp) | [PNG](08_selection_sort/flowchart.png) |
 | 9 | Сортировка массива методом вставок | [main.cpp](09_insertion_sort/main.cpp) | [PNG](09_insertion_sort/flowchart.png) |
-| 10 | Ханойская башня для пяти дисков | [main.cpp](10_hanoi_tower/main.cpp) | [PNG](10_hanoi_tower/flowchart.png) |
+| 10 | Ханойская башня для N дисков с пошаговым выводом | [main.cpp](10_hanoi_tower/main.cpp) | [PNG](10_hanoi_tower/flowchart.png) |
 | 11 | Увеличение и уменьшение динамического массива | [main.cpp](11_dynamic_resize/main.cpp) | [PNG](11_dynamic_resize/flowchart.png) |
 | 12 | Обнуление главной и побочной диагоналей динамической матрицы | [main.cpp](12_dynamic_diagonals/main.cpp) | [PNG](12_dynamic_diagonals/flowchart.png) |
 | 13 | Демонстрация времени жизни динамической памяти и её освобождение | [main.cpp](13_memory_lifetime/main.cpp) | [PNG](13_memory_lifetime/flowchart.png) |
-| 14 | Задача о восьми ферзях: поиск всех 92 расстановок | [main.cpp](14_eight_queens/main.cpp) | [PNG](14_eight_queens/flowchart.png) |
+| 14 | Задача о N ферзях: поиск всех расстановок и трассировка | [main.cpp](14_eight_queens/main.cpp) | [PNG](14_eight_queens/flowchart.png) |
 | 15 | Заполнение квадратной матрицы нулями и единицами по правилу | [main.cpp](15_matrix_pattern/main.cpp) | [PNG](15_matrix_pattern/flowchart.png) |
 | 16 | Суммы строк матрицы размером 2 × 4 | [main.cpp](16_matrix_row_sums/main.cpp) | [PNG](16_matrix_row_sums/flowchart.png) |
 | 17 | Каталог квартир с поиском по цене | [main.cpp](17_apartment/main.cpp) | [PNG](17_apartment/flowchart.png) |
@@ -30,7 +30,7 @@
 | 19 | Диагонали: матрица из нулей и единиц | [main.cpp](19_diagonal/main.cpp) | [PNG](19_diagonal/flowchart.png) |
 | 20 | Сумма: замена первого чётного элемента суммой соседей | [main.cpp](20_neighbor_sum/main.cpp) | [PNG](20_neighbor_sum/flowchart.png) |
 | 21 | Диагонали № 2: обнуление двух диагоналей статической матрицы | [main.cpp](21_diagonals_2/main.cpp) | [PNG](21_diagonals_2/flowchart.png) |
-| 22 | Области выше главной и побочной диагоналей по отдельности и вместе | [main.cpp](22_diagonal_regions/main.cpp) | [PNG](22_diagonal_regions/flowchart.png) |
+| 22 | Обнуление элементов одновременно выше главной и побочной диагоналей | [main.cpp](22_diagonal_regions/main.cpp) | [PNG](22_diagonal_regions/flowchart.png) |
 | 23 | Проверка вложенности скобок `()`, `[]`, `{}` через стек | [main.cpp](23_bracket_balance/main.cpp) | [PNG](23_bracket_balance/flowchart.png) |
 | 24 | Односвязный список: вставка по позиции и удаление по значению | [main.cpp](24_singly_linked_list/main.cpp) | [PNG](24_singly_linked_list/flowchart.png) |
 | 25 | Динамический стек: добавление, извлечение и очистка | [main.cpp](25_stack_operations/main.cpp) | [PNG](25_stack_operations/flowchart.png) |
@@ -44,3 +44,4 @@
 | 33 | Совместное использование двух указателей и ссылки | [main.cpp](33_pointers_and_reference/main.cpp) | [PNG](33_pointers_and_reference/flowchart.png) |
 | 34 | Несколько ссылок на один объект и независимая копия | [main.cpp](34_references_and_copy/main.cpp) | [PNG](34_references_and_copy/flowchart.png) |
 | 35 | Операции с указателем, ссылкой и копией значения | [main.cpp](35_pointer_operations/main.cpp) | [PNG](35_pointer_operations/flowchart.png) |
+| 36 | Сравнение вычисления выражения с типами `float` и `double` | [main.cpp](36_formulas/main.cpp) | [PNG](36_formulas/flowchart.png) |
