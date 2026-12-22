@@ -1,7 +1,9 @@
+#include <clocale>
 #include <iostream>
 
 int main()
 {
-    std::cout << "Hello" << std::endl;
+    setlocale(LC_ALL, "Russian");
+    std::cout << "Здравствуй, мир!" << std::endl;
     return 0;
 }

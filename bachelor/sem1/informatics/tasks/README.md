@@ -21,7 +21,7 @@
 | 10 | Ханойская башня для пяти дисков | [main.cpp](10_hanoi_tower/main.cpp) | [PNG](10_hanoi_tower/flowchart.png) |
 | 11 | Увеличение и уменьшение динамического массива | [main.cpp](11_dynamic_resize/main.cpp) | [PNG](11_dynamic_resize/flowchart.png) |
 | 12 | Обнуление главной и побочной диагоналей динамической матрицы | [main.cpp](12_dynamic_diagonals/main.cpp) | [PNG](12_dynamic_diagonals/flowchart.png) |
-| 13 | Демонстрация времени жизни динамической памяти | [main.cpp](13_memory_lifetime/main.cpp) | [PNG](13_memory_lifetime/flowchart.png) |
+| 13 | Демонстрация времени жизни динамической памяти и её освобождение | [main.cpp](13_memory_lifetime/main.cpp) | [PNG](13_memory_lifetime/flowchart.png) |
 | 14 | Задача о восьми ферзях: поиск всех 92 расстановок | [main.cpp](14_eight_queens/main.cpp) | [PNG](14_eight_queens/flowchart.png) |
 | 15 | Заполнение квадратной матрицы нулями и единицами по правилу | [main.cpp](15_matrix_pattern/main.cpp) | [PNG](15_matrix_pattern/flowchart.png) |
 | 16 | Суммы строк матрицы размером 2 × 4 | [main.cpp](16_matrix_row_sums/main.cpp) | [PNG](16_matrix_row_sums/flowchart.png) |
@@ -44,5 +44,3 @@
 | 33 | Совместное использование двух указателей и ссылки | [main.cpp](33_pointers_and_reference/main.cpp) | [PNG](33_pointers_and_reference/flowchart.png) |
 | 34 | Несколько ссылок на один объект и независимая копия | [main.cpp](34_references_and_copy/main.cpp) | [PNG](34_references_and_copy/flowchart.png) |
 | 35 | Операции с указателем, ссылкой и копией значения | [main.cpp](35_pointer_operations/main.cpp) | [PNG](35_pointer_operations/flowchart.png) |
-
-> В задании 13 память во второй части намеренно не освобождается. В обычных программах каждому `new` должен соответствовать `delete`, а каждому `new[]` — `delete[]`.

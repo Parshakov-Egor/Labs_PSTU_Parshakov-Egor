@@ -1,0 +1,10 @@
+Alpha one C
+A two C
+ABCC
+not C
+A wrong D
+
+A last C
+Alpha three C
+zzz
+A outside C
